@@ -489,6 +489,10 @@ func TestWorkloadSpecFromActorTemplatePropagatesSecurityContext(t *testing.T) {
 						Add:  []string{"SETUID"},
 						Drop: []string{"ALL"},
 					},
+					RunAsUser:              65532,
+					RunAsGroup:             65532,
+					ReadOnlyRootFilesystem: true,
+					NoNewPrivileges:        true,
 				},
 			},
 			{
@@ -518,6 +522,10 @@ func TestWorkloadSpecFromActorTemplatePropagatesSecurityContext(t *testing.T) {
 						Add:  []string{"SETUID"},
 						Drop: []string{"ALL"},
 					},
+					RunAsUser:              65532,
+					RunAsGroup:             65532,
+					ReadOnlyRootFilesystem: true,
+					NoNewPrivileges:        true,
 				},
 			},
 			{

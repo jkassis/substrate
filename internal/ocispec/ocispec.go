@@ -148,10 +148,11 @@ func Build(o Options) *specs.Spec {
 					Soft: 1048576,
 				},
 			},
+			NoNewPrivileges: o.NoNewPrivileges,
 		},
 		Root: &specs.Root{
 			Path:     "rootfs",
-			Readonly: false,
+			Readonly: o.ReadOnlyRootFilesystem,
 		},
 		Hostname: Hostname,
 		Mounts:   systemMounts(),

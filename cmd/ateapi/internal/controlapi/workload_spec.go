@@ -227,10 +227,23 @@ func toAteletSecurityContext(in *ateapi.SecurityContext) *ateletpb.SecurityConte
 	if caps == nil || (len(caps.GetAdd()) == 0 && len(caps.GetDrop()) == 0) {
 		return nil
 	}
-	return &ateletpb.SecurityContext{
-		Capabilities: &ateletpb.Capabilities{
+	caps := in.GetCapabilities()
+	if (caps == nil || (len(caps.GetAdd()) == 0 && len(caps.GetDrop()) == 0)) &&
+		in.GetRunAsUser() == 0 && in.GetRunAsGroup() == 0 &&
+		!in.GetReadOnlyRootFilesystem() && !in.GetNoNewPrivileges() {
+		return nil
+	}
+	out := &ateletpb.SecurityContext{
+		RunAsUser:              in.GetRunAsUser(),
+		RunAsGroup:             in.GetRunAsGroup(),
+		ReadOnlyRootFilesystem: in.GetReadOnlyRootFilesystem(),
+		NoNewPrivileges:        in.GetNoNewPrivileges(),
+	}
+	if caps != nil {
+		out.Capabilities = &ateletpb.Capabilities{
 			Add:  caps.GetAdd(),
 			Drop: caps.GetDrop(),
-		},
+		}
 	}
+	return out
 }

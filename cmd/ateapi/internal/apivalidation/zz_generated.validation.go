@@ -7691,6 +7691,10 @@ func Validate_SecurityContext(
 		errs = append(errs, fn(fldPath.Child("capabilities"), obj.Capabilities, oldVal, oldObj != nil)...)
 	}
 
+	// field ateapipb.SecurityContext.RunAsUser has no validation
+	// field ateapipb.SecurityContext.RunAsGroup has no validation
+	// field ateapipb.SecurityContext.ReadOnlyRootFilesystem has no validation
+	// field ateapipb.SecurityContext.NoNewPrivileges has no validation
 	return errs
 }
 
