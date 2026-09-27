@@ -64,10 +64,11 @@ metadata:
 spec:
   replicas: 2
   strategy:
-    # Update replicas one at a time, create a new one first, then delete the old one.
+    # Host networking reserves the metrics port on each node, so replace one
+    # replica before scheduling its successor.
     rollingUpdate:
-      maxUnavailable: 0
-      maxSurge: 1
+      maxUnavailable: 1
+      maxSurge: 0
   selector:
     matchLabels:
       app: ate-api-server
@@ -77,10 +78,21 @@ spec:
         app: ate-api-server
       annotations:
         prometheus.io/scrape: "true"
-        prometheus.io/port: "9090"
+        prometheus.io/port: "9190"
     spec:
-      # TODO: Add topologySpreadConstraints to spread replicas across nodes and zones.
       serviceAccountName: ate-api-server
+      # The API server is trusted control-plane infrastructure. Host networking
+      # lets the AWS SDK use the scoped kOps worker role through IMDS for S3
+      # snapshot lifecycle operations. Tenant actors remain in gVisor workers.
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app: ate-api-server
+            topologyKey: kubernetes.io/hostname
       # Budget for the full shutdown sequence: --drain-delay (sized to cover
       # the readinessProbe below reaching NotReady, plus propagation) +
       # --drain-timeout.
