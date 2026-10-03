@@ -379,7 +379,7 @@ func applyPostgresSize10Overrides(objs []*unstructured.Unstructured, confPatch [
 
 // DeployPostgres deploys the experimental single-replica PostgreSQL
 // StatefulSet on its own.
-func (e *Env) DeployPostgres(ctx context.Context) error {
+func (e *Env) DeployPostgres(ctx context.Context, opts DeployOptions) error {
 	log.Step("deploy_postgres")
 
 	if err := e.EnsureAteSystemNamespace(ctx); err != nil {
