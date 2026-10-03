@@ -241,4 +241,8 @@ func init() {
 	config.BindCommandFlags(deployAteSystemPath, deployAteSystemCmd.Flags())
 	config.BindCommandFlags(deploySandboxConfigPath, deploySandboxConfigCmd.Flags())
 	deployAteSystemCmd.Flags().Lookup("setup-csi").NoOptDefVal = "none"
+	deployAteSystemCmd.Flags().StringVar(&deployOpts.PostgresStorageClass, "postgres-storage-class", "",
+		"StorageClass for a new bundled PostgreSQL claim (default: manifest default)")
+	deployAteSystemCmd.Flags().StringVar(&deployOpts.PostgresStorageSize, "postgres-storage-size", "",
+		"Capacity for a new bundled PostgreSQL claim (for example 20Gi; default: manifest default)")
 }

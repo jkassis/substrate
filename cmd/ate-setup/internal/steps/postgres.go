@@ -265,6 +265,46 @@ func (e *Env) requirePostgresPool(ctx context.Context) error {
 	return nil
 }
 
+// applyPostgresStorageOverrides changes only the bundled StatefulSet's claim
+// template. Existing claims are never resized or replaced by this operation;
+// operators must migrate them separately before applying an incompatible
+// template to a live StatefulSet.
+func applyPostgresStorageOverrides(objs []*unstructured.Unstructured, storageClass, storageSize string) error {
+	var statefulSet *unstructured.Unstructured
+	for _, obj := range objs {
+		if obj.GetNamespace() == NamespaceAteSystem && obj.GetKind() == "StatefulSet" && obj.GetName() == "postgres" {
+			statefulSet = obj
+			break
+		}
+	}
+	if statefulSet == nil {
+		return fmt.Errorf("the postgres manifest has no statefulset/postgres to configure storage")
+	}
+	claims, found, err := unstructured.NestedSlice(statefulSet.Object, "spec", "volumeClaimTemplates")
+	if err != nil || !found || len(claims) != 1 {
+		return fmt.Errorf("%s must have exactly one volume claim template", kube.Describe(statefulSet))
+	}
+	claim, ok := claims[0].(map[string]any)
+	if !ok {
+		return fmt.Errorf("%s: volume claim template 0 is not an object", kube.Describe(statefulSet))
+	}
+	if storageClass != "" {
+		if err := unstructured.SetNestedField(claim, storageClass, "spec", "storageClassName"); err != nil {
+			return fmt.Errorf("while setting PostgreSQL storage class: %w", err)
+		}
+	}
+	if storageSize != "" {
+		if err := unstructured.SetNestedField(claim, storageSize, "spec", "resources", "requests", "storage"); err != nil {
+			return fmt.Errorf("while setting PostgreSQL storage size: %w", err)
+		}
+	}
+	claims[0] = claim
+	if err := unstructured.SetNestedSlice(statefulSet.Object, claims, "spec", "volumeClaimTemplates"); err != nil {
+		return fmt.Errorf("while configuring %s storage: %w", kube.Describe(statefulSet), err)
+	}
+	return nil
+}
+
 // applyPostgresSize10Overrides resizes the bundled PostgreSQL objects in place
 // for a dedicated node: the postgresql.conf the ConfigMap carries is replaced
 // with the size10 tuning, and the StatefulSet container is given the size10
