@@ -3265,6 +3265,10 @@ func Validate_SecurityContext(
 		errs = append(errs, fn(fldPath.Child("capabilities"), obj.Capabilities, oldVal, oldObj != nil)...)
 	}
 
+	// field ateletpb.SecurityContext.RunAsUser has no validation
+	// field ateletpb.SecurityContext.RunAsGroup has no validation
+	// field ateletpb.SecurityContext.ReadOnlyRootFilesystem has no validation
+	// field ateletpb.SecurityContext.NoNewPrivileges has no validation
 	return errs
 }
 

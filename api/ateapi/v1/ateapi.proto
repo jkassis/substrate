@@ -1402,6 +1402,29 @@ message SecurityContext {
   //
   // +k8s:optional
   Capabilities capabilities = 1;
+
+  // run_as_user selects the user ID for the container process.
+  //
+  // +k8s:optional
+  // +k8s:minimum=1
+  uint32 run_as_user = 2;
+
+  // run_as_group selects the primary group ID for the container process.
+  //
+  // +k8s:optional
+  // +k8s:minimum=1
+  uint32 run_as_group = 3;
+
+  // read_only_root_filesystem mounts the container root filesystem read-only.
+  //
+  // +k8s:optional
+  bool read_only_root_filesystem = 4;
+
+  // no_new_privileges prevents the process and its children from gaining
+  // additional privileges through exec.
+  //
+  // +k8s:optional
+  bool no_new_privileges = 5;
 }
 
 // Capabilities adjusts a container's Linux capabilities relative to the

@@ -7691,10 +7691,124 @@ func Validate_SecurityContext(
 		errs = append(errs, fn(fldPath.Child("capabilities"), obj.Capabilities, oldVal, oldObj != nil)...)
 	}
 
-	// field ateapipb.SecurityContext.RunAsUser has no validation
-	// field ateapipb.SecurityContext.RunAsGroup has no validation
-	// field ateapipb.SecurityContext.ReadOnlyRootFilesystem has no validation
-	// field ateapipb.SecurityContext.NoNewPrivileges has no validation
+	{ // field v1.SecurityContext.RunAsUser
+		fn := func(
+			fldPath *field.Path,
+			obj, oldObj *uint32,
+			oldValueCorrelated bool) (errs field.ErrorList) {
+			// don't revalidate unchanged data
+			if oldValueCorrelated && op.Type == operation.Update {
+				if obj == oldObj || (obj != nil && oldObj != nil && *obj == *oldObj) {
+					return nil
+				}
+			}
+			// call field-attached validations
+			earlyReturn := false
+			if e := validate.OptionalValue(ctx, op, fldPath, obj, oldObj).MarkShortCircuit(); len(e) != 0 {
+				earlyReturn = true
+			}
+			if earlyReturn {
+				return // do not proceed
+			}
+			if e := validate.Minimum(ctx, op, fldPath, obj, oldObj, 1); len(e) != 0 {
+				errs = append(errs, e...)
+			}
+			return
+		}
+		oldVal := safe.Field(oldObj,
+			func(oldObj *v1.SecurityContext) *uint32 {
+				return &oldObj.RunAsUser
+			})
+		errs = append(errs, fn(fldPath.Child("run_as_user"), &obj.RunAsUser, oldVal, oldObj != nil)...)
+	}
+
+	{ // field v1.SecurityContext.RunAsGroup
+		fn := func(
+			fldPath *field.Path,
+			obj, oldObj *uint32,
+			oldValueCorrelated bool) (errs field.ErrorList) {
+			// don't revalidate unchanged data
+			if oldValueCorrelated && op.Type == operation.Update {
+				if obj == oldObj || (obj != nil && oldObj != nil && *obj == *oldObj) {
+					return nil
+				}
+			}
+			// call field-attached validations
+			earlyReturn := false
+			if e := validate.OptionalValue(ctx, op, fldPath, obj, oldObj).MarkShortCircuit(); len(e) != 0 {
+				earlyReturn = true
+			}
+			if earlyReturn {
+				return // do not proceed
+			}
+			if e := validate.Minimum(ctx, op, fldPath, obj, oldObj, 1); len(e) != 0 {
+				errs = append(errs, e...)
+			}
+			return
+		}
+		oldVal := safe.Field(oldObj,
+			func(oldObj *v1.SecurityContext) *uint32 {
+				return &oldObj.RunAsGroup
+			})
+		errs = append(errs, fn(fldPath.Child("run_as_group"), &obj.RunAsGroup, oldVal, oldObj != nil)...)
+	}
+
+	{ // field v1.SecurityContext.ReadOnlyRootFilesystem
+		fn := func(
+			fldPath *field.Path,
+			obj, oldObj *bool,
+			oldValueCorrelated bool) (errs field.ErrorList) {
+			// don't revalidate unchanged data
+			if oldValueCorrelated && op.Type == operation.Update {
+				if obj == oldObj || (obj != nil && oldObj != nil && *obj == *oldObj) {
+					return nil
+				}
+			}
+			// call field-attached validations
+			earlyReturn := false
+			if e := validate.OptionalValue(ctx, op, fldPath, obj, oldObj).MarkShortCircuit(); len(e) != 0 {
+				earlyReturn = true
+			}
+			if earlyReturn {
+				return // do not proceed
+			}
+			return
+		}
+		oldVal := safe.Field(oldObj,
+			func(oldObj *v1.SecurityContext) *bool {
+				return &oldObj.ReadOnlyRootFilesystem
+			})
+		errs = append(errs, fn(fldPath.Child("read_only_root_filesystem"), &obj.ReadOnlyRootFilesystem, oldVal, oldObj != nil)...)
+	}
+
+	{ // field v1.SecurityContext.NoNewPrivileges
+		fn := func(
+			fldPath *field.Path,
+			obj, oldObj *bool,
+			oldValueCorrelated bool) (errs field.ErrorList) {
+			// don't revalidate unchanged data
+			if oldValueCorrelated && op.Type == operation.Update {
+				if obj == oldObj || (obj != nil && oldObj != nil && *obj == *oldObj) {
+					return nil
+				}
+			}
+			// call field-attached validations
+			earlyReturn := false
+			if e := validate.OptionalValue(ctx, op, fldPath, obj, oldObj).MarkShortCircuit(); len(e) != 0 {
+				earlyReturn = true
+			}
+			if earlyReturn {
+				return // do not proceed
+			}
+			return
+		}
+		oldVal := safe.Field(oldObj,
+			func(oldObj *v1.SecurityContext) *bool {
+				return &oldObj.NoNewPrivileges
+			})
+		errs = append(errs, fn(fldPath.Child("no_new_privileges"), &obj.NoNewPrivileges, oldVal, oldObj != nil)...)
+	}
+
 	return errs
 }
 

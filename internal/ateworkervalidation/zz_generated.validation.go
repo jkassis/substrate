@@ -924,6 +924,10 @@ func Validate_ContainerSpec(
 
 	// field ateworkerpb.ContainerSpec.User has no validation
 	// field ateworkerpb.ContainerSpec.Cwd has no validation
+	// field ateworkerpb.ContainerSpec.RunAsUser has no validation
+	// field ateworkerpb.ContainerSpec.RunAsGroup has no validation
+	// field ateworkerpb.ContainerSpec.ReadOnlyRootFilesystem has no validation
+	// field ateworkerpb.ContainerSpec.NoNewPrivileges has no validation
 	return errs
 }
 

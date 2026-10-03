@@ -122,7 +122,7 @@ spec:
       # See https://www.postgresql.org/docs/current/ssl-tcp.html#SSL-SETUP
       initContainers:
       - name: servicedns-credential-bootstrap
-        image: ko://github.com/agent-substrate/substrate/cmd/podcredentialagent
+        image: ko://go.ate.dev/substrate/cmd/podcredentialagent
         args:
         - --signer-name=servicedns.csr.podcert.ate.dev/identity
         - --credential-path=/identity/credential-bundle.pem
@@ -239,7 +239,7 @@ spec:
             cpu: "16"
             memory: "2Gi"
       - name: servicedns-credential-agent
-        image: ko://github.com/agent-substrate/substrate/cmd/podcredentialagent
+        image: ko://go.ate.dev/substrate/cmd/podcredentialagent
         args:
         - --signer-name=servicedns.csr.podcert.ate.dev/identity
         - --credential-path=/identity/credential-bundle.pem

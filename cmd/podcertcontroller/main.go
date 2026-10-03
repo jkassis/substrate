@@ -32,6 +32,7 @@ import (
 	"syscall"
 
 	"github.com/spf13/pflag"
+	"go.ate.dev/substrate/cmd/podcertcontroller/internal/csrsigner"
 	"go.ate.dev/substrate/cmd/podcertcontroller/internal/podcertificate"
 	"go.ate.dev/substrate/cmd/podcertcontroller/internal/podidentitysigner"
 	"go.ate.dev/substrate/cmd/podcertcontroller/internal/postgressigner"
@@ -163,21 +164,19 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Load both CA pools before starting either credential backend.
-	serviceDNSCAPool, err := localca.NewRefreshingPool(*serviceDNSCAPoolFile)
-	if err != nil {
-		slog.ErrorContext(ctx, "Error loading servicedns.ate.dev/identity CA pool state", slog.Any("err", err))
-		os.Exit(1)
-	}
-	podIdentityCAPool, err := localca.NewRefreshingPool(*podCAPoolFile)
-	if err != nil {
-		slog.ErrorContext(ctx, "Error loading podidentity.podcert.ate.dev/identity CA pool state", slog.Any("err", err))
-		os.Exit(1)
-	}
-
 	pcrClient, err := podcertificate.NewClient(kc)
 	if err != nil {
 		slog.WarnContext(ctx, "PodCertificateRequest API unavailable; using authenticated CSR compatibility backend", slog.Any("err", err))
+		serviceDNSCAPool, err := localca.NewRefreshingPool(*serviceDNSCAPoolFile)
+		if err != nil {
+			slog.ErrorContext(ctx, "Error loading servicedns.podcert.ate.dev/identity CA pool state", slog.Any("err", err))
+			os.Exit(1)
+		}
+		podIdentityCAPool, err := localca.NewRefreshingPool(*podCAPoolFile)
+		if err != nil {
+			slog.ErrorContext(ctx, "Error loading podidentity.podcert.ate.dev/identity CA pool state", slog.Any("err", err))
+			os.Exit(1)
+		}
 		controller := csrsigner.New(kc, serviceDNSCAPool, podIdentityCAPool)
 		if err := controller.Run(ctx, *workersPerSigner); err != nil {
 			slog.ErrorContext(ctx, "CSR compatibility controller stopped", slog.Any("err", err))

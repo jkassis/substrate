@@ -160,7 +160,7 @@ func TestCSIDriverFromTheEnvironmentIsStillRejected(t *testing.T) {
 			env = &steps.Env{Cfg: cfg}
 			t.Cleanup(func() { env = prev })
 
-			_, err = deployOptions()
+			_, err = deployOptions(deployAteSystemCmd)
 			if tc.wantErr {
 				if err == nil {
 					t.Fatalf("deployOptions() = nil error for driver %q, want one", tc.driver)

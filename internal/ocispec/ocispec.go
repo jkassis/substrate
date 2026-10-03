@@ -124,9 +124,16 @@ func systemMounts() []specs.Mount {
 func Build(o Options) *specs.Spec {
 	container := o.Container
 	containerSpec := container.GetContainerSpec()
+	user := processUser(containerSpec.GetUser())
+	if containerSpec.GetRunAsUser() != 0 {
+		user.UID = containerSpec.GetRunAsUser()
+	}
+	if containerSpec.GetRunAsGroup() != 0 {
+		user.GID = containerSpec.GetRunAsGroup()
+	}
 	spec := &specs.Spec{
 		Process: &specs.Process{
-			User: processUser(containerSpec.GetUser()),
+			User: user,
 			Args: containerSpec.GetArgs(),
 			Env:  containerSpec.GetEnv(),
 			Cwd:  cmp.Or(containerSpec.GetCwd(), "/"),
@@ -148,11 +155,11 @@ func Build(o Options) *specs.Spec {
 					Soft: 1048576,
 				},
 			},
-			NoNewPrivileges: o.NoNewPrivileges,
+			NoNewPrivileges: containerSpec.GetNoNewPrivileges(),
 		},
 		Root: &specs.Root{
 			Path:     "rootfs",
-			Readonly: o.ReadOnlyRootFilesystem,
+			Readonly: containerSpec.GetReadOnlyRootFilesystem(),
 		},
 		Hostname: Hostname,
 		Mounts:   systemMounts(),

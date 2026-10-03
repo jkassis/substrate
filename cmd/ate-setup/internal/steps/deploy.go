@@ -47,6 +47,10 @@ type DeployOptions struct {
 	// SandboxClasses selects the default SandboxConfigs to install
 	// (comma-separated: gvisor, microvm; empty defaults to both).
 	SandboxClasses string
+	// PostgreSQL storage overrides are applied to the bundled StatefulSet
+	// template before apply. Existing claims must keep their current size.
+	PostgresStorageClass string
+	PostgresStorageSize  string
 }
 
 // Validate checks the options that can be checked without configuration or a
@@ -63,6 +67,12 @@ func (o DeployOptions) Validate() error {
 // atelet.
 func (e *Env) DeployAteSystem(ctx context.Context, opts DeployOptions) error {
 	log.Step("deploy_ate_system")
+	if opts.PostgresStorageClass != "" {
+		e.Cfg.PostgresStorageClass = opts.PostgresStorageClass
+	}
+	if opts.PostgresStorageSize != "" {
+		e.Cfg.PostgresStorageSize = opts.PostgresStorageSize
+	}
 
 	// This step applies the checked-in manifests, so it refuses a relocated
 	// namespace before creating anything.
@@ -218,6 +228,12 @@ func (e *Env) DeployAteSystem(ctx context.Context, opts DeployOptions) error {
 	return e.applyOtelEndpointOverride(ctx)
 }
 
+// DeployPodCertificateControllerOnly updates certificate issuance without
+// reconciling the rest of the control plane.
+func (e *Env) DeployPodCertificateControllerOnly(ctx context.Context) error {
+	return e.DeployPodCertificateController(ctx)
+}
+
 // DeployPodCertificateController creates any missing signer CA pools, applies
 // the podcertificate controller, and waits until it is rolling and has
 // published its trust bundles.
@@ -261,9 +277,6 @@ func (e *Env) DeployPodCertificateController(ctx context.Context) error {
 	}
 	if err := e.Kube.RolloutStatus(ctx, kube.KindDeployment, NamespacePodCert, "podcertificate-controller", e.Cfg.WaitTimeout(BootstrapTimeout)); err != nil {
 		return err
-	}
-	if !waitForTrustBundles {
-		return nil
 	}
 	return e.WaitForPodCertificateTrustBundles(ctx)
 }

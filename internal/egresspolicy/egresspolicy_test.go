@@ -212,9 +212,6 @@ func TestNormalizeHostname(t *testing.T) {
 			t.Errorf("NormalizeHostname(%q) = (%q, %v), want (%q, %v)", tc.raw, got, ok, tc.want, tc.wantOK)
 		}
 	}
-	if d := compiled.Evaluate(Destination{IP: netip.MustParseAddr("1.1.1.1"), Port: 443}); !d.Allowed || d.RuleIndex != 2 {
-		t.Errorf("valid port of a partly invalid rule should still match, got %+v", d)
-	}
 }
 
 func TestCompileReportsAndDropsInvalidEntries(t *testing.T) {

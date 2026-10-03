@@ -251,6 +251,11 @@ var Registry = []Setting{
 			"An existing install must delete the postgres StatefulSet and its claim first",
 	},
 	{
+		Key: "ateapi.postgres.storageSize", Env: "ATE_API_POSTGRES_STORAGE_SIZE",
+		Flag: "ateapi-postgres-storage-size", Kind: KindString,
+		Usage: "Requested size for the bundled PostgreSQL volume",
+	},
+	{
 		Key: "ateapi.postgres.cloudsql.instance", Env: "ATE_API_POSTGRES_CLOUDSQL_INSTANCE",
 		Flag: "ateapi-postgres-cloudsql-instance", Kind: KindString,
 		Usage: "Cloud SQL instance connection name, PROJECT:REGION:INSTANCE",

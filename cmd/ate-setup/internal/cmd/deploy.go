@@ -39,10 +39,18 @@ const (
 // only here is the channel that supplied the value known. `setup csi` takes
 // its driver as a positional argument and keeps the plain message, which is
 // correct for an argument: there is no channel to name.
-func deployOptions() (steps.DeployOptions, error) {
+func deployOptions(cmd *cobra.Command) (steps.DeployOptions, error) {
 	r := env.Cfg.Resolved()
 	opts := steps.DeployOptions{
-		SetupCSI: r.String("csi.setup"),
+		SetupCSI:             r.String("csi.setup"),
+		PostgresStorageClass: r.String("ateapi.postgres.storageClass"),
+		PostgresStorageSize:  r.String("ateapi.postgres.storageSize"),
+	}
+	if cmd.Flags().Changed("postgres-storage-class") {
+		opts.PostgresStorageClass = deployOpts.PostgresStorageClass
+	}
+	if cmd.Flags().Changed("postgres-storage-size") {
+		opts.PostgresStorageSize = deployOpts.PostgresStorageSize
 	}
 	if err := steps.ValidateCSIDriver(opts.SetupCSI); err != nil {
 		v, _ := r.Value("csi.setup")
@@ -81,6 +89,7 @@ func validateSandboxClassesFlag(cmd *cobra.Command) error {
 // separate prevents one command invocation from leaking values into another in
 // tests that execute the package-level Cobra tree more than once.
 var deployPostgresOpts steps.DeployOptions
+var deployOpts steps.DeployOptions
 
 var deployAteSystemCmd = &cobra.Command{
 	Use:   "ate-system",
@@ -127,7 +136,7 @@ Shape the install with the global --atenet-dataplane, --cluster-size,
 		return steps.ValidateCSIDriver(driver)
 	},
 	RunE: func(cmd *cobra.Command, _ []string) error {
-		opts, err := deployOptions()
+		opts, err := deployOptions(cmd)
 		if err != nil {
 			return err
 		}

@@ -243,6 +243,7 @@ func buildConfig(root string, env map[string]string, r *Resolved) (*Config, erro
 		PostgresPoolMaxConns: r.String("ateapi.postgres.poolMaxConns"),
 		PostgresServerCAFile: r.String("ateapi.postgres.serverCAFile"),
 		PostgresStorageClass: r.String("ateapi.postgres.storageClass"),
+		PostgresStorageSize:  r.String("ateapi.postgres.storageSize"),
 
 		PostgresReadWriteConnectionString: readWriteConnectionString,
 		PostgresOwnerConnectionString:     ownerConnectionString,

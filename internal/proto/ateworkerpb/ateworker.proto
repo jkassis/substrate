@@ -356,6 +356,15 @@ message ContainerSpec {
 
   // cwd is the process working directory, the image's WORKDIR. Empty is "/".
   string cwd = 6;
+
+  // run_as_user overrides the image's resolved UID when nonzero.
+  uint32 run_as_user = 7;
+  // run_as_group overrides the image's resolved primary GID when nonzero.
+  uint32 run_as_group = 8;
+  // read_only_root_filesystem mounts the image root filesystem read-only.
+  bool read_only_root_filesystem = 9;
+  // no_new_privileges prevents the process from gaining additional privileges.
+  bool no_new_privileges = 10;
 }
 // ProcessUser is a resolved process identity.
 message ProcessUser {

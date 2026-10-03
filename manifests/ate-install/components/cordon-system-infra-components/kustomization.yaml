@@ -60,6 +60,7 @@ patches:
               operator: Equal
               value: ate-system-infra
               effect: NoSchedule
+            affinity: null
             topologySpreadConstraints:
             # matchLabelKeys narrows the selector to pods sharing this pod's
             # app label, so each workload spreads its own replicas.

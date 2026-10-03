@@ -82,7 +82,7 @@ func TestDeploySandboxClassesFlag(t *testing.T) {
 		env = &steps.Env{Cfg: cfg}
 		t.Cleanup(func() { env = prev })
 
-		opts, err := deployOptions()
+		opts, err := deployOptions(deployAteSystemCmd)
 		if err != nil {
 			t.Fatalf("deployOptions(): %v", err)
 		}

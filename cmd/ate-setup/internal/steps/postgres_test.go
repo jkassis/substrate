@@ -106,10 +106,18 @@ func TestPostgresUsesCSRCredentialAgent(t *testing.T) {
 	if _, found, _ := unstructured.NestedMap(servicedns, "emptyDir"); !found {
 		t.Fatal("postgres servicedns credentials are not backed by an emptyDir")
 	}
-	podIdentity := findNamed(volumes, "podidentity-ca")
-	name, _, _ := unstructured.NestedString(podIdentity, "configMap", "name")
-	if name != "podidentity-active-trust" {
-		t.Fatalf("postgres podidentity trust ConfigMap = %q, want podidentity-active-trust", name)
+	postgresCA := findNamed(volumes, "postgres-ca")
+	sources, _, _ := unstructured.NestedSlice(postgresCA, "projected", "sources")
+	if len(sources) != 1 {
+		t.Fatalf("postgres CA projected sources = %d, want one ClusterTrustBundle", len(sources))
+	}
+	source, ok := sources[0].(map[string]any)
+	if !ok {
+		t.Fatalf("postgres CA projected source has type %T", sources[0])
+	}
+	signer, _, _ := unstructured.NestedString(source, "clusterTrustBundle", "signerName")
+	if signer != "postgres.podcert.ate.dev/identity" {
+		t.Fatalf("postgres CA signer = %q, want postgres.podcert.ate.dev/identity", signer)
 	}
 }
 

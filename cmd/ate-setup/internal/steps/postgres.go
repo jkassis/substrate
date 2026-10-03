@@ -193,7 +193,9 @@ func (e *Env) postgresObjects() ([]*unstructured.Unstructured, error) {
 	}
 	if class := e.Cfg.PostgresStorageClass; class != "" {
 		log.Stepf("Using StorageClass %s for the bundled PostgreSQL volume", class)
-		if err := setPostgresStorageClass(objs, class); err != nil {
+	}
+	if e.Cfg.PostgresStorageClass != "" || e.Cfg.PostgresStorageSize != "" {
+		if err := applyPostgresStorageOverrides(objs, e.Cfg.PostgresStorageClass, e.Cfg.PostgresStorageSize); err != nil {
 			return nil, err
 		}
 	}
@@ -381,6 +383,12 @@ func applyPostgresSize10Overrides(objs []*unstructured.Unstructured, confPatch [
 // StatefulSet on its own.
 func (e *Env) DeployPostgres(ctx context.Context, opts DeployOptions) error {
 	log.Step("deploy_postgres")
+	if opts.PostgresStorageClass != "" {
+		e.Cfg.PostgresStorageClass = opts.PostgresStorageClass
+	}
+	if opts.PostgresStorageSize != "" {
+		e.Cfg.PostgresStorageSize = opts.PostgresStorageSize
+	}
 
 	if err := e.EnsureAteSystemNamespace(ctx); err != nil {
 		return err

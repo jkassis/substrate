@@ -192,6 +192,9 @@ type Config struct {
 	// PostgresStorageClass is the StorageClass of the bundled PostgreSQL volume
 	// (ATE_API_POSTGRES_STORAGE_CLASS). Empty leaves the cluster default.
 	PostgresStorageClass string
+	// PostgresStorageSize is the requested bundled PostgreSQL claim size
+	// (ATE_API_POSTGRES_STORAGE_SIZE). Empty leaves the manifest default.
+	PostgresStorageSize string
 	// CloudSQL points the apiserver at a Cloud SQL instance through the Auth
 	// Proxy sidecar instead of a directly reachable PostgreSQL.
 	CloudSQL CloudSQLConfig

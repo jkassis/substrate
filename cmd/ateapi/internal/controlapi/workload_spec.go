@@ -224,10 +224,6 @@ func toAteletWakeupProbe(in *ateapi.WakeupProbe) *ateletpb.WakeupProbe {
 // so containers that set no security settings stay unchanged on the wire.
 func toAteletSecurityContext(in *ateapi.SecurityContext) *ateletpb.SecurityContext {
 	caps := in.GetCapabilities()
-	if caps == nil || (len(caps.GetAdd()) == 0 && len(caps.GetDrop()) == 0) {
-		return nil
-	}
-	caps := in.GetCapabilities()
 	if (caps == nil || (len(caps.GetAdd()) == 0 && len(caps.GetDrop()) == 0)) &&
 		in.GetRunAsUser() == 0 && in.GetRunAsGroup() == 0 &&
 		!in.GetReadOnlyRootFilesystem() && !in.GetNoNewPrivileges() {
