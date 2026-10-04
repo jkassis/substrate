@@ -262,6 +262,9 @@ func (e *Env) DeployPodCertificateController(ctx context.Context) error {
 	if err := e.Kube.RolloutStatus(ctx, kube.KindDeployment, NamespacePodCert, "podcertificate-controller", e.Cfg.WaitTimeout(BootstrapTimeout)); err != nil {
 		return err
 	}
+	if !waitForTrustBundles {
+		return nil
+	}
 	return e.WaitForPodCertificateTrustBundles(ctx)
 }
 
